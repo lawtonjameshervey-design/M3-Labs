@@ -7,7 +7,10 @@
  * capitalizeWords("new york city") // returns "New York City"
  */
 function capitalizeWords(str) {
-  // Your code here
+  return str
+    .split(" ")
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
 }
 
 /**
@@ -21,7 +24,9 @@ function capitalizeWords(str) {
  * truncate("Short text", 25) // returns "Short text"
  */
 function truncate(str, maxLength) {
-  // Your code here. Must use a ternary operator.
+  return str.length > maxLength
+    ? str.slice(0, maxLength) + "..."
+    : str;
 }
 
 /**
@@ -37,13 +42,22 @@ function truncate(str, maxLength) {
  * // returns sorted array with all elements added and middle replaced
  */
 function arrayManipulation(startArray) {
-  let animals = [...startArray]; // Create a copy to avoid modifying the original
-  // a) Add two new values to the end
-  // b) Add two new values to the beginning
-  // c) Sort the values alphabetically
-  // d) Replace the middle element with 'Calf'
+  let animals = [...startArray];
+
+
+  animals.push("Bear", "Zebra");
+  animals.unshift("Elephant", "Lion");
+
+  animals.sort();
+
+  const middleIndex = Math.floor(animals.length / 2);
+  animals[middleIndex] = "Calf";
+
   return animals;
 }
+
+
+
 
 /**
  * Converts a dash-separated CSS property to camelCase format.
@@ -55,7 +69,12 @@ function arrayManipulation(startArray) {
  * camelCase("display") // returns "display"
  */
 function camelCase(cssProp) {
-  // Your code here
+  return cssProp
+    .split("-")
+    .map((word, index) =>
+      index === 0 ? word : word.charAt(0).toUpperCase() + word.slice(1)
+    )
+    .join("");
 }
 
 /**
@@ -71,7 +90,33 @@ function camelCase(cssProp) {
  * currencyOperation(0.1, 0.2, "*", 3) // returns 0.02
  */
 function currencyOperation(float1, float2, operation, numDecimals = 2) {
-  // Your code here. Should handle '+', '-', '*', '/'
+
+  const scale = Math.pow(10, numDecimals);
+
+  const int1 = Math.round(float1 * scale);
+  const int2 = Math.round(float2 * scale);
+
+  let result;
+
+  switch (operation) {
+    case "+":
+      result = (int1 + int2) / scale;
+      break;
+    case "-":
+      result = (int1 - int2) / scale;
+      break;
+    case "*":
+      result = (float1 * float2);
+      break;
+    case "/":
+      result = (float1 / float2);
+      break;
+    default:
+      return NaN;
+  }
+
+
+  return Number(result.toFixed(numDecimals));
 }
 
 /**
