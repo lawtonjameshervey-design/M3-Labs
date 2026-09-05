@@ -14,8 +14,14 @@
  * const counter3 = makeCounter(10, -1); // counter3() returns 10, then 9, then 8...
  */
 function makeCounter(startFrom = 0, incrementBy = 1) {
-  // Your code here
+  let count = startFrom;
+  return function () {
+    const current = count;
+    count += incrementBy;
+    return current;
+  };
 }
+
 
 /**
  * Logs a message to the console (used in setTimeout testing).
@@ -24,9 +30,15 @@ function makeCounter(startFrom = 0, incrementBy = 1) {
  * delayMsg("Hello World"); // Logs: "This message will be printed after a delay: Hello World"
  * delayMsg("Test message"); // Logs: "This message will be printed after a delay: Test message"
  */
+const order = [];
+
 function delayMsg(msg) {
   console.log(`This message will be printed after a delay: ${msg}`);
+  order.push(msg);
 }
+
+
+
 
 /**
  * Returns the expected order of execution for setTimeout calls in the test file.
@@ -37,7 +49,7 @@ function delayMsg(msg) {
  * getOrder(); // returns ["#3: Delayed by 0ms", "#2: Delayed by 20ms", "#1: Delayed by 100ms", "#4: Not delayed at all"]
  */
 function getOrder() {
-  // Your code here. Return an array of strings.
+  return order;
 }
 
 /**
@@ -53,8 +65,13 @@ function getOrder() {
  * debouncedLog("!"); // Resets timer, waits another 300ms, then logs "!"
  */
 function debounce(func, ms) {
-  // Your code here
+  let timer;
+  return function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => func.apply(this, args), ms);
+  };
 }
+
 
 /**
  * Prints the Fibonacci sequence up to a specified limit, with a one-second delay
@@ -65,8 +82,24 @@ function debounce(func, ms) {
  * printFibonacci(8); // Prints: 0, 1, 1, 2, 3, 5, 8, 13 (one number per second)
  */
 function printFibonacci(limit) {
-  // Your code here
+  let count = 0;
+  let a = 0, b = 1;
+
+  console.log(a);
+  count++;
+
+  const timer = setInterval(() => {
+    if (count >= limit) {
+      clearInterval(timer);
+      return;
+    }
+
+    console.log(b);
+    [a, b] = [b, a + b];
+    count++;
+  }, 1000);
 }
+
 
 /**
  * The car object, representing a classic car with a description method.
@@ -100,8 +133,9 @@ const car = {
  * anotherBound(); // Each counter is independent
  */
 function fixCar() {
-  // Your code here
+  return car.description.bind(car);
 }
+
 
 /**
  * Adds a `delay` method to the Function prototype. The delayed function
@@ -110,8 +144,14 @@ function fixCar() {
  * @returns {function(...args): Promise<any>} A new function that will execute after the delay.
  */
 Function.prototype.delay = function (ms) {
-  // Your code here
+  const originalFn = this;
+  return function (...args) {
+    return new Promise(resolve => {
+      setTimeout(() => resolve(originalFn.apply(this, args)), ms);
+    });
+  };
 };
+
 
 /**
  * Represents a digital clock that displays the current time every second.
@@ -170,8 +210,17 @@ class DigitalClock {
  * fastClock.start(); // Logs: "Fast HH:MM:SS" twice per second
  */
 class PrecisionClock extends DigitalClock {
-  // Your code here
+  constructor(prefix, precision) {
+    super(prefix);
+    this.precision = precision;
+  }
+
+  start() {
+    this.display();
+    this.timer = setInterval(() => this.display(), this.precision);
+  }
 }
+
 
 /**
  * Represents a clock that can be set to sound an alarm at a specific time.
@@ -185,8 +234,28 @@ class PrecisionClock extends DigitalClock {
  * // At 08:30: logs "Wake Up!" and stops ticking
  */
 class AlarmClock extends DigitalClock {
-  // Your code here
+  constructor(prefix, wakeupTime) {
+    super(prefix);
+    this.wakeupTime = wakeupTime;
+  }
+
+  start() {
+    this.timer = setInterval(() => {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const current = `${hh}:${mm}`;
+
+      if (current === this.wakeupTime) {
+        console.log("Wake Up!");
+        this.stop();
+      } else {
+        this.display();
+      }
+    }, 1000);
+  }
 }
+
 
 /**
  * A decorator function that validates all arguments of a given function are strings.
@@ -200,12 +269,16 @@ class AlarmClock extends DigitalClock {
  * validFunc("hello", 123, "!"); // Throws TypeError: Argument 123 is not a string
  */
 function validateStringArgs(fn) {
-  // A decorator returns a new function that wraps the original function.
   return function (...args) {
-    // The student's validation and function-calling logic goes here.
-    // To start, this function does nothing, so it will fail the tests.
+    for (const arg of args) {
+      if (typeof arg !== "string") {
+        throw new TypeError(`Argument ${arg} is not a string`);
+      }
+    }
+    return fn(...args);
   };
 }
+
 
 /**
  * Returns a promise that resolves or rejects after a random delay between 1-10 seconds.
@@ -218,8 +291,19 @@ function validateStringArgs(fn) {
  * // Multiple calls will have different random delays
  */
 function randomDelay() {
-  // Your code here
+  const delay = Math.floor(Math.random() * 10) + 1;
+
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if (delay % 2 === 0) {
+        resolve("Resolved!");
+      } else {
+        reject("Rejected!");
+      }
+    }, delay * 1000);
+  });
 }
+
 
 /**
  * Fetches data from a URL using async/await syntax and returns the JSON response.
@@ -237,8 +321,15 @@ function randomDelay() {
 const fetch = require("node-fetch");
 
 async function fetchURLDataAsync(url) {
-  // Your code here
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error(`HTTP Error: ${response.status}`);
+  }
+
+  return await response.json();
 }
+
 
 // Do not modify this line.
 module.exports = {

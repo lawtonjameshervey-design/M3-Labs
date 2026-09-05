@@ -23,11 +23,15 @@ function capitalizeWords(str) {
  * truncate("This text will be truncated", 25) // returns "This text will be truncat..."
  * truncate("Short text", 25) // returns "Short text"
  */
+
 function truncate(str, maxLength) {
   return str.length > maxLength
-    ? str.slice(0, maxLength) + "..."
+    ? str.substring(0, maxLength) + "..."
     : str;
 }
+
+
+
 
 /**
  * Performs a series of array manipulations including adding elements, sorting, and replacing.
@@ -41,20 +45,24 @@ function truncate(str, maxLength) {
  * arrayManipulation(["Tiger", "Giraffe"], "Calf", "Bear", "Elephant", "Lion", "Zebra")
  * // returns sorted array with all elements added and middle replaced
  */
-function arrayManipulation(startArray) {
-  let animals = [...startArray];
+function arrayManipulation(startArray, newEnd1, newEnd2, newStart1, newStart2) {
+  const animals = [...startArray];
 
+  animals.push(newEnd1);
+  animals.push(newEnd2);
 
-  animals.push("Bear", "Zebra");
-  animals.unshift("Elephant", "Lion");
+  
+  animals.unshift(newStart1);
+  animals.unshift(newStart2);
 
   animals.sort();
 
   const middleIndex = Math.floor(animals.length / 2);
-  animals[middleIndex] = "Calf";
+  animals[middleIndex] = "Zebra";
 
   return animals;
 }
+
 
 
 
@@ -69,8 +77,8 @@ function arrayManipulation(startArray) {
  * camelCase("display") // returns "display"
  */
 function camelCase(cssProp) {
-  return cssProp
-    .split("-")
+  const parts = cssProp.split("-");
+  return parts
     .map((word, index) =>
       index === 0 ? word : word.charAt(0).toUpperCase() + word.slice(1)
     )
@@ -127,8 +135,10 @@ function currencyOperation(float1, float2, operation, numDecimals = 2) {
  * unique(["red", "green", "blue", "red", "yellow"]) // returns ["red", "green", "blue", "yellow"]
  */
 function unique(duplicatesArray) {
-  // Your code here
+  return [...new Set(duplicatesArray)];
 }
+
+
 
 /**
  * Processes an array of book objects using advanced array methods.
@@ -146,12 +156,17 @@ function unique(duplicatesArray) {
  * // returns { bookTitleWithId1: "1984", oldBooks: [...], booksWithGenre: [...] }
  */
 function processBooks(books) {
-  // a) Get the title of the book with id 1
-  const bookTitleWithId1 = undefined;
-  // b) Get all book objects written before 1950
-  const oldBooks = undefined;
-  // c) Add a new genre property to each book with the value 'classic'
-  const booksWithGenre = undefined;
+  // a) Title of book with id 1
+  const bookTitleWithId1 = books.find(book => book.id === 1)?.title;
+
+  // b) Books before 1950
+  const oldBooks = books.filter(book => book.year < 1950);
+
+  // c) Add genre property
+  const booksWithGenre = books.map(book => ({
+    ...book,
+    genre: "classic"
+  }));
 
   return {
     bookTitleWithId1,
@@ -159,6 +174,7 @@ function processBooks(books) {
     booksWithGenre,
   };
 }
+
 
 /**
  * Manages and combines phone book Map objects, updating contact information.
@@ -172,10 +188,13 @@ function processBooks(books) {
  * managePhoneBook(abc, def, "0400000000") // returns Map with all contacts
  */
 function managePhoneBook(phoneBookABC, phoneBookDEF, newCarolineNumber) {
-  // Your code here.
-  // Update Caroline's number in phoneBookABC.
-  // Combine the two maps into a single new map.
-  // Return the new combined map.
+  // Update Caroline
+  phoneBookABC.set("Caroline", newCarolineNumber);
+
+  // Combine maps
+  const combined = new Map([...phoneBookABC, ...phoneBookDEF]);
+
+  return combined;
 }
 
 /**
@@ -189,12 +208,21 @@ function managePhoneBook(phoneBookABC, phoneBookDEF, newCarolineNumber) {
  * // returns { totalSalaries: 115000, topEarner: "Mary" }
  */
 function processSalaries(salaries) {
-  // Your code here to calculate total and find top earner
-  const totalSalaries = 0;
-  const topEarner = "";
+  let totalSalaries = 0;
+  let topEarner = "";
+  let highest = -Infinity;
+
+  for (const [name, salary] of Object.entries(salaries)) {
+    totalSalaries += salary;
+    if (salary > highest) {
+      highest = salary;
+      topEarner = name;
+    }
+  }
 
   return { totalSalaries, topEarner };
 }
+
 
 /**
  * Performs various date calculations including time passed and days between dates.
@@ -210,13 +238,16 @@ function processSalaries(salaries) {
 function processDate(date) {
   const today = new Date(date);
 
-  // a) Get total minutes passed today
-  const minutesPassed = 0;
-  // b) Get total seconds passed today
-  const secondsPassed = 0;
-  // d) Calculate days between today and a future date
+  const hours = today.getHours();
+  const minutes = today.getMinutes();
+  const seconds = today.getSeconds();
+
+  const minutesPassed = hours * 60 + minutes;
+  const secondsPassed = minutesPassed * 60 + seconds;
+
   const futureDate = new Date("2025-12-31");
-  const daysBetween = 0;
+  const diffMs = futureDate - today;
+  const daysBetween = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
   return {
     minutesPassed,
@@ -224,6 +255,7 @@ function processDate(date) {
     daysBetween,
   };
 }
+
 
 // Do not modify this line. This is the mechanism that allows your code to be tested.
 module.exports = {
